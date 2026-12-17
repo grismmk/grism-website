@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brain Break Arcade — Exam Escape Edition</title>
+<style>
+  :root {
+    --bg: #140b2d;
+    --bg-card: #1f1147;
+    --bg-card-hover: #29175c;
+    --cyan: #00f5d4;
+    --pink: #ff2a85;
+    --yellow: #fee440;
+    --purple: #9b5de5;
+    --text: #f8f7ff;
+    --muted: #b8b2d8;
+    --danger: #ff4d6d;
+    --success: #00f5a0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+  body {
+    background: radial-gradient(circle at top right, #2e1065, var(--bg) 55%, #0d0620);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== MIRZAPUR SPLASH SCREEN ===== */
+  #splash-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: radial-gradient(circle at center, #32125e, #0d0521);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    animation: fadeIn 0.4s ease;
+  }
+  #splash-screen.hidden { display: none; }
+
+  .meme-card {
+    background: rgba(31, 17, 71, 0.92);
+    border: 3px solid var(--pink);
+    border-radius: 20px;
+    padding: 24px;
+    max-width: 560px;
+    width: 100%;
+    box-shadow: 0 0 40px rgba(255, 42, 133, 0.35), 0 0 20px rgba(0, 245, 212, 0.15);
+    position: relative;
+  }
+
+  .meme-badge {
+    display: inline-block;
+    background: var(--yellow);
+    color: #140b2d;
+    font-weight: 900;
+    font-size: 0.78rem;
+    padding: 4px 12px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+
+  .meme-img-wrap {
+    position: relative;
+    width: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid var(--cyan);
+    background: #0a041a;
+    margin-bottom: 14px;
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .meme-img-wrap img {
+    width: 100%;
+    max-height: 290px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .meme-fallback {
+    padding: 26px 18px;
+    text-align: center;
+    background: linear-gradient(135deg, #2b1055, #140b2d);
+    width: 100%;
+  }
+
+  .meme-caption {
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: 1.55rem;
+    letter-spacing: 1px;
+    color: var(--yellow);
+    text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+    margin-bottom: 10px;
+    line-height: 1.25;
+  }
+
+  .roast-bar {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .splash-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+    min-height: 48px;
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
+    font-size: 0.95rem;
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn-pink { background: var(--pink); color: #fff; box-shadow: 0 4px 16px rgba(255, 42, 133, 0.45); }
+  .btn-cyan { background: var(--cyan); color: #140b2d; box-shadow: 0 4px 16px rgba(0, 245, 212, 0.35); }
+  .btn-yellow { background: var(--yellow); color: #140b2d; }
+  .btn-purple { background: var(--purple); color: #fff; }
+  .btn-ghost { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid rgba(255,255,255,0.18); }
+  .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 9px; }
+
+  /* ===== TOP BAR & TICKER ===== */
+  .ticker-wrap {
+    background: var(--pink);
+    color: #fff;
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 6px 0;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .ticker-text {
+    display: inline-block;
+    padding-left: 100%;
+    animation: ticker 22s linear infinite;
+  }
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+
+  header {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 18px 20px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .brand h1 {
+    font-size: 1.75rem;
+    background: linear-gradient(90deg, var(--cyan), var(--yellow), var(--pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 900;
+  }
+  .brand p { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+
+  .hud {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    background: rgba(31, 17, 71, 0.9);
+    border: 1px solid rgba(0, 245, 212, 0.35);
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stat-pill strong { color: var(--cyan); font-variant-numeric: tabular-nums; }
+
+  /* ===== BOREDOM BAR ===== */
+  .boredom-bar {
+    max-width: 1120px;
+    margin: 0 auto 18px;
+    padding: 0 20px;
+  }
+  .boredom-inner {
+    background: var(--bg-card);
+    border: 1px solid rgba(155, 93, 229, 0.45);
+    border-radius: 14px;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .boredom-inner input[type="range"] {
+    accent-color: var(--pink);
+    width: 180px;
+    cursor: pointer;
+  }
+
+  /* ===== NAV TABS ===== */
+  nav.games-nav {
+    max-width: 1120px;
+    margin: 0 auto 18px;
+    padding: 0 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tab-btn {
+    background: var(--bg-card);
+    color: var(--muted);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 9px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.88rem;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { background: var(--bg-card-hover); color: #fff; }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(255, 42, 133, 0.35);
+  }
+
+  /* ===== GAME STAGE ===== */
+  main {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 20px 40px;
+  }
+  .game-panel {
+    display: none;
+    background: var(--bg-card);
+    border: 2px solid rgba(155, 93, 229, 0.4);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  .game-panel.active { display: block; animation: fadeIn 0.25s ease; }
+  .game-panel h2 { color: var(--cyan); margin-bottom: 6px; }
+  .game-panel .sub { color: var(--muted); margin-bottom: 18px; font-size: 0.92rem; }
+
+  /* 1. Bubble Wrap */
+  .bubble-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    gap: 10px;
+    max-width: 560px;
+    margin: 14px 0;
+  }
+  .bubble {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid rgba(0, 245, 212, 0.6);
+    background: radial-gradient(circle at 30% 30%, #7bf1f7, #1d9bf0 60%, #104e8b);
+    cursor: pointer;
+    box-shadow: inset -4px -4px 10px rgba(0,0,0,0.35), 0 4px 10px rgba(0,0,0,0.3);
+    transition: transform 0.1s ease, opacity 0.15s ease;
+  }
+  .bubble.popped {
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(255,255,255,0.12);
+    box-shadow: none;
+    transform: scale(0.84);
+  }
+
+  /* 2. Reflex & Aim */
+  #reflex-area {
+    width: 100%;
+    height: 260px;
+    border-radius: 14px;
+    background: #120826;
+    border: 2px dashed rgba(0, 245, 212, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .aim-target {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--yellow), var(--pink));
+    border: 3px solid #fff;
+    cursor: pointer;
+    box-shadow: 0 0 18px var(--pink);
+  }
+
+  /* 3. Memory Match */
+  .memory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(64px, 95px));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .mem-card {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--purple), #3a0ca3);
+    border: 2px solid rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.15s ease;
+  }
+  .mem-card.flipped, .mem-card.matched {
+    background: #120826;
+    border-color: var(--cyan);
+    transform: rotateY(180deg);
+  }
+
+  /* 4. Oracle */
+  .oracle-box {
+    background: #120826;
+    border: 2px solid var(--yellow);
+    border-radius: 14px;
+    padding: 28px;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--yellow);
+    min-height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+
+  /* 5. Typing Rage */
+  .typing-quote {
+    background: #120826;
+    border: 1px solid rgba(0,245,212,0.35);
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    color: var(--yellow);
+  }
+  #typing-input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 2px solid var(--purple);
+    background: #0d0521;
+    color: #fff;
+    font-size: 1rem;
+    outline: none;
+  }
+  #typing-input:focus { border-color: var(--cyan); }
+
+  /* 6. Tic-Tac-Toe */
+  .ttt-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 88px);
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .ttt-cell {
+    width: 88px;
+    height: 88px;
+    border-radius: 14px;
+    background: #120826;
+    border: 2px solid rgba(155,93,229,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.3rem;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .ttt-cell.x { color: var(--cyan); }
+  .ttt-cell.o { color: var(--pink); }
+
+  /* 7. Whack-a-Distraction */
+  .whack-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 96px);
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .whack-hole {
+    width: 96px;
+    height: 96px;
+    border-radius: 16px;
+    background: #120826;
+    border: 2px solid rgba(255,42,133,0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.08s ease;
+  }
+  .whack-hole:active { transform: scale(0.92); }
+  .whack-label { font-size: 0.68rem; color: var(--yellow); font-weight: 700; margin-top: 2px; }
+
+  /* ===== MEME REACTION POPUP ===== */
+  #meme-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 4, 26, 0.84);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    padding: 20px;
+  }
+  #meme-modal.show { display: flex; }
+  .meme-modal-box {
+    background: var(--bg-card);
+    border: 3px solid var(--cyan);
+    border-radius: 18px;
+    padding: 22px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 0 36px rgba(0, 245, 212, 0.35);
+  }
+  .meme-modal-box h3 { font-size: 1.4rem; margin-bottom: 10px; color: var(--yellow); }
+  .meme-modal-box img {
+    width: 100%;
+    max-height: 240px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    border: 2px solid var(--pink);
+  }
+
+  /* ===== PANIC SCREEN (FAKE CALCULUS III) ===== */
+  #panic-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    background: #ffffff;
+    color: #111827;
+    padding: 40px 24px;
+    overflow-y: auto;
+    display: none;
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+  #panic-screen.show { display: block; }
+  .calc-doc { max-width: 780px; margin: 0 auto; line-height: 1.75; }
+  .calc-doc h1 { border-bottom: 2px solid #111827; padding-bottom: 8px; margin-bottom: 16px; }
+  .formula-box { background: #f3f4f6; border-left: 4px solid #111827; padding: 12px 16px; margin: 14px 0; font-family: 'Courier New', monospace; }
+
+  /* CONFETTI */
+  .confetti {
+    position: fixed;
+    top: -10px;
+    width: 10px;
+    height: 10px;
+    z-index: 15000;
+    pointer-events: none;
+    animation: fall 2.6s linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===== SPLASH SCREEN: MIRZAPUR MEME ===== -->
+  <div id="splash-screen">
+    <div class="meme-card">
+      <div class="meme-badge">🚨 Exam Emergency Alert 🚨</div>
+      <div class="meme-img-wrap">
+        <img id="mirzapur-img"
+             src="https://i.imgflip.com/4/43a45p.jpg"
+             alt="Padhai Wadhai Karo IAS-YAS Bano"
+             onerror="this.style.display='none'; document.getElementById('mirzapur-fallback').style.display='block';">
+        <div id="mirzapur-fallback" class="meme-fallback" style="display:none;">
+          <div style="font-size:3.2rem; margin-bottom:8px;">😎📚</div>
+          <div style="color:#00f5d4; font-weight:800; font-size:1.1rem;">[ MIRZAPUR — MUNNA BHAIYA MODE ]</div>
+        </div>
+      </div>
+      <div class="meme-caption">"PADHAI WADHAI KARO, IAS-YAS BANO!<br>PAR TUM TOH YAHAAN GAME KHELNE AAYE HO 😂"</div>
+      <div class="roast-bar">
+        <button class="btn btn-purple btn-sm" onclick="playVineBoom(); setRoast('Syllabus dekh ke aatma bahar aa gayi na?')">😭 Roast Me</button>
+        <button class="btn btn-ghost btn-sm" onclick="playPop(); setRoast('5 minute ka break liya tha, 3 ghante ho gaye.')">⏰ Reality Check</button>
+        <button class="btn btn-ghost btn-sm" onclick="playWinSound(); setRoast('Pass ho jaoge bhai, tension mat lo (probably).')">🍀 Give Copium</button>
+      </div>
+      <p id="roast-text" style="color:var(--cyan); font-size:0.9rem; margin-bottom:14px; min-height:20px;">Bored during exams? Admit it before entering.</p>
+      <div class="splash-actions">
+        <button class="btn btn-pink" id="play-anyway-btn" onclick="enterArcade()">🔥 Play Anyway (Accept Fate)</button>
+        <button class="btn btn-yellow" id="study-btn" onmouseenter="dodgeStudyBtn()" onclick="alert('Nice try! Even this button knows you are not studying right now 😂')">📖 Go Back to Study</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOP TICKER ===== -->
+  <div class="ticker-wrap">
+    <div class="ticker-text">
+      🚨 BREAKING: 99% of visitors opened this because they got bored reading Chapter 1 &nbsp;•&nbsp;
+      Reminder: "Kal se pakka padhunga" is a myth &nbsp;•&nbsp;
+      Press ESC anytime to open the fake Calculus III notes! &nbsp;•&nbsp;
+      Drink water, blink your eyes, and stop doomscrolling Reels.
+    </div>
+  </div>
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <div class="brand">
+      <h1>Brain Break Arcade</h1>
+      <p>Exam Escape Edition • 7 Mini-Games for Certified Procrastinators</p>
+    </div>
+    <div class="hud">
+      <div class="stat-pill">⏳ Time Wasted: <strong id="timer-display">00:00</strong></div>
+      <div class="stat-pill">🔥 Score: <strong id="global-score">0</strong></div>
+      <button class="btn btn-yellow btn-sm" onclick="togglePanic()">🚨 Panic Button (Esc)</button>
+    </div>
+  </header>
+
+  <!-- ===== BOREDOM TRACKER ===== -->
+  <div class="boredom-bar">
+    <div class="boredom-inner">
+      <div>
+        <strong>Boredom Level:</strong> <span id="boredom-label" style="color:var(--yellow);">Mildly Avoiding Notes</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span>😴</span>
+        <input type="range" id="boredom-slider" min="1" max="100" value="45" oninput="updateBoredom(this.value)">
+        <span>🤯</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="openSplash()">🔄 Show Mirzapur Meme</button>
+    </div>
+  </div>
+
+  <!-- ===== NAV TABS ===== -->
+  <nav class="games-nav">
+    <button class="tab-btn active" onclick="switchGame('bubble', this)">🫧 Bubble Wrap</button>
+    <button class="tab-btn" onclick="switchGame('reflex', this)">⚡ Reflex & Aim</button>
+    <button class="tab-btn" onclick="switchGame('memory', this)">🧠 Emoji Match</button>
+    <button class="tab-btn" onclick="switchGame('oracle', this)">🔮 Oracle</button>
+    <button class="tab-btn" onclick="switchGame('typing', this)">⌨️ Typing Rage</button>
+    <button class="tab-btn" onclick="switchGame('ttt', this)">❌ Tic-Tac-Toe</button>
+    <button class="tab-btn" onclick="switchGame('whack', this)">🔨 Whack-a-Distraction</button>
+  </nav>
+
+  <!-- ===== GAME PANELS ===== -->
+  <main>
+    <!-- 1. Bubble Wrap -->
+    <section id="game-bubble" class="game-panel active">
+      <h2>Bubble Wrap Popper</h2>
+      <p class="sub">Pop every bubble to release exam stress. Popped: <strong id="bubble-count">0 / 36</strong></p>
+      <div class="bubble-grid" id="bubble-grid"></div>
+      <button class="btn btn-cyan" onclick="initBubbles()">🔄 Fresh Sheet</button>
+    </section>
+
+    <!-- 2. Reflex & Aim -->
+    <section id="game-reflex" class="game-panel">
+      <h2>Reflex Test & Aim Trainer</h2>
+      <p class="sub">Test your reaction speed OR click the glowing target 5 times as fast as possible.</p>
+      <div id="reflex-area" onclick="handleReflexClick()">Click "Start Reflex" or "Aim Mode"</div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-pink" onclick="startReflex()">⚡ Start Reflex</button>
+        <button class="btn btn-cyan" onclick="startAimMode()">🎯 Start Aim Mode (5 hits)</button>
+        <span style="align-self:center; color:var(--yellow);" id="reflex-status"></span>
+      </div>
+    </section>
+
+    <!-- 3. Memory Match -->
+    <section id="game-memory" class="game-panel">
+      <h2>Emoji Memory Match</h2>
+      <p class="sub">Match all 8 pairs. Moves: <strong id="mem-moves">0</strong></p>
+      <div class="memory-grid" id="memory-grid"></div>
+      <button class="btn btn-cyan" style="margin-top:14px;" onclick="initMemory()">🔄 Restart</button>
+    </section>
+
+    <!-- 4. Oracle -->
+    <section id="game-oracle" class="game-panel">
+      <h2>Procrastination Oracle</h2>
+      <p class="sub">Need an excuse to close your textbook? Ask the Oracle.</p>
+      <div class="oracle-box" id="oracle-box">Click below for instant exam-season wisdom...</div>
+      <button class="btn btn-pink" onclick="askOracle()">🔮 Consult the Oracle</button>
+    </section>
+
+    <!-- 5. Typing Rage -->
+    <section id="game-typing" class="game-panel">
+      <h2>Typing Speed Test (Exam Notes Rage Mode)</h2>
+      <p class="sub">Type the line below accurately to calculate your WPM!</p>
+      <div class="typing-quote" id="typing-quote"></div>
+      <input type="text" id="typing-input" placeholder="Start typing here..." oninput="checkTyping()">
+      <div style="margin-top:12px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <button class="btn btn-cyan" onclick="initTyping()">🔄 New Sentence</button>
+        <span id="typing-stats" style="color:var(--yellow); font-weight:700;"></span>
+      </div>
+    </section>
+
+    <!-- 6. Tic-Tac-Toe -->
+    <section id="game-ttt" class="game-panel">
+      <h2>Tic-Tac-Toe (vs. Smart AI)</h2>
+      <p class="sub" id="ttt-status">Your turn (X). Try beating the bot!</p>
+      <div class="ttt-grid" id="ttt-grid"></div>
+      <button class="btn btn-cyan" onclick="initTTT()">🔄 New Match</button>
+    </section>
+
+    <!-- 7. Whack-a-Distraction -->
+    <section id="game-whack" class="game-panel">
+      <h2>Whack-a-Distraction</h2>
+      <p class="sub">Smash Instagram, YouTube & Reels before the 15s timer runs out! Score: <strong id="whack-score">0</strong> | Time: <strong id="whack-time">15</strong>s</p>
+      <div class="whack-grid" id="whack-grid"></div>
+      <button class="btn btn-pink" onclick="startWhack()">🔨 Start 15s Round</button>
+    </section>
+  </main>
+
+  <!-- ===== WIN/LOSE MEME POPUP ===== -->
+  <div id="meme-modal" onclick="closeMemeModal()">
+    <div class="meme-modal-box" onclick="event.stopPropagation()">
+      <h3 id="meme-modal-title">Nice!</h3>
+      <img id="meme-modal-img" src="" alt="Reaction Meme" onerror="this.style.display='none';">
+      <p id="meme-modal-text" style="margin-bottom:14px; color:var(--text); font-weight:600;"></p>
+      <button class="btn btn-cyan" onclick="closeMemeModal()">Awesome, Continue</button>
+    </div>
+  </div>
+
+  <!-- ===== PANIC BUTTON: FAKE CALCULUS III ===== -->
+  <div id="panic-screen">
+    <div class="calc-doc">
+      <h1>MATH 241 — Calculus III: Multivariable Review Notes</h1>
+      <p><strong>Instructor:</strong> Prof. H. R. Sharma &nbsp;|&nbsp; <strong>Topic:</strong> Partial Derivatives, Gradient Vectors & Multiple Integrals</p>
+      <div class="formula-box">
+        Gradient Vector: &nbsp; ∇f(x, y, z) = (∂f/∂x)i + (∂f/∂y)j + (∂f/∂z)k
+      </div>
+      <p>Let <em>f(x, y)</em> be a differentiable scalar field. The directional derivative in the direction of a unit vector <strong>u</strong> is given by <code>D_u f(x, y) = ∇f(x, y) · u</code>.</p>
+      <div class="formula-box">
+        Double Integral (Fubini's Theorem): &nbsp; ∬_R f(x, y) dA = ∫_a^b ∫_c^d f(x, y) dy dx
+      </div>
+      <p><strong>Exam Tip:</strong> Always check Jacobian determinants when switching to polar (<code>r dr dθ</code>), cylindrical (<code>r dz dr dθ</code>), or spherical (<code>ρ² sin(φ) dρ dφ dθ</code>) coordinates.</p>
+      <p style="margin-top:26px; color:#6b7280; font-size:0.9rem;"><em>Press <strong>Esc</strong> to return to your study break.</em></p>
+    </div>
+  </div>
+
+<script>
+  /* ===== AUDIO SFX (Zero external files) ===== */
+  let audioCtx = null;
+  function getAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return audioCtx;
+  }
+  function playPop() {
+    try {
+      const ctx = getAudio(), osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(520, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + 0.09);
+      g.gain.setValueAtTime(0.18, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.1);
+    } catch(e){}
+  }
+  function playVineBoom() {
+    try {
+      const ctx = getAudio(), osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(110, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(32, ctx.currentTime + 0.45);
+      g.gain.setValueAtTime(0.45, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.52);
+    } catch(e){}
+  }
+  function playWinSound() {
+    try {
+      const ctx = getAudio();
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = f;
+        g.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.25);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.08); osc.stop(ctx.currentTime + i * 0.08 + 0.26);
+      });
+    } catch(e){}
+  }
+
+  /* ===== GLOBAL STATE ===== */
+  let globalScore = 0;
+  let secondsWasted = 0;
+  function addScore(pts) {
+    globalScore += pts;
+    document.getElementById('global-score').textContent = globalScore;
+  }
+  setInterval(() => {
+    secondsWasted++;
+    const m = String(Math.floor(secondsWasted / 60)).padStart(2, '0');
+    const s = String(secondsWasted % 60).padStart(2, '0');
+    document.getElementById('timer-display').textContent = `${m}:${s}`;
+  }, 1000);
+
+  /* ===== SPLASH & MEME MODAL ===== */
+  function setRoast(msg) {
+    document.getElementById('roast-text').textContent = msg;
+  }
+  function dodgeStudyBtn() {
+    const btn = document.getElementById('study-btn');
+    btn.style.transform = `translate(${(Math.random()-0.5)*160}px, ${(Math.random()-0.5)*70}px)`;
+  }
+  function enterArcade() {
+    playWinSound();
+    document.getElementById('splash-screen').classList.add('hidden');
+  }
+  function openSplash() {
+    document.getElementById('splash-screen').classList.remove('hidden');
+  }
+
+  const winMemes = [
+    { img: 'https://i.imgflip.com/1bij.jpg', text: 'One does not simply ace a mini-game instead of studying!' },
+    { img: 'https://i.imgflip.com/26am.jpg', text: 'Topper energy... in the wrong subject 😎' }
+  ];
+  const loseMemes = [
+    { img: 'https://i.imgflip.com/1ur9b0.jpg', text: 'Distracted by Reels again? Back to the grind!' },
+    { img: 'https://i.imgflip.com/30b1gx.jpg', text: 'Even the bot is disappointed in your focus 😂' }
+  ];
+
+  function showMeme(type, title, customText) {
+    const list = type === 'win' ? winMemes : loseMemes;
+    const pick = list[Math.floor(Math.random() * list.length)];
+    const imgEl = document.getElementById('meme-modal-img');
+    imgEl.style.display = 'block';
+    imgEl.src = pick.img;
+    document.getElementById('meme-modal-title').textContent = title;
+    document.getElementById('meme-modal-text').textContent = customText || pick.text;
+    document.getElementById('meme-modal').classList.add('show');
+    if (type === 'win') { playWinSound(); spawnConfetti(); }
+    else { playVineBoom(); }
+  }
+  function closeMemeModal() {
+    document.getElementById('meme-modal').classList.remove('show');
+  }
+  function spawnConfetti() {
+    const colors = ['#00f5d4', '#ff2a85', '#fee440', '#9b5de5', '#ffffff'];
+    for (let i = 0; i < 40; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[i % colors.length];
+      c.style.animationDuration = (1.5 + Math.random() * 1.8) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3500);
+    }
+  }
+
+  /* ===== BOREDOM SLIDER & PANIC KEY ===== */
+  function updateBoredom(val) {
+    const labels = [
+      'Pretending to read',
+      'Mildly Avoiding Notes',
+      'Officially Procrastinating',
+      'Exam? What Exam?',
+      'Full Mirzapur Mode Activated 🔥'
+    ];
+    const idx = Math.min(labels.length - 1, Math.floor((val - 1) / 20));
+    document.getElementById('boredom-label').textContent = labels[idx];
+  }
+  function togglePanic() {
+    document.getElementById('panic-screen').classList.toggle('show');
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') togglePanic();
+  });
+
+  /* ===== TAB SWITCHING ===== */
+  function switchGame(id, btn) {
+    document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('game-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  /* ===== 1. BUBBLE WRAP ===== */
+  let poppedCount = 0;
+  function initBubbles() {
+    poppedCount = 0;
+    document.getElementById('bubble-count').textContent = '0 / 36';
+    const grid = document.getElementById('bubble-grid');
+    grid.innerHTML = '';
+    for (let i = 0; i < 36; i++) {
+      const b = document.createElement('button');
+      b.className = 'bubble';
+      b.onclick = () => {
+        if (b.classList.contains('popped')) return;
+        b.classList.add('popped');
+        playPop();
+        poppedCount++;
+        addScore(2);
+        document.getElementById('bubble-count').textContent = `${poppedCount} / 36`;
+        if (poppedCount === 36) showMeme('win', 'Bubble Master! 🎉', 'You popped all 36 bubbles. Zero stress achieved!');
+      };
+      grid.appendChild(b);
+    }
+  }
+
+  /* ===== 2. REFLEX & AIM ===== */
+  let reflexState = 'idle', reflexTimeout = null, reflexStart = 0, aimHits = 0, aimStart = 0;
+  function startReflex() {
+    clearTimeout(reflexTimeout);
+    const area = document.getElementById('reflex-area');
+    area.innerHTML = 'Wait for GREEN...';
+    area.style.background = '#7f1d1d';
+    reflexState = 'waiting';
+    document.getElementById('reflex-status').textContent = '';
+    reflexTimeout = setTimeout(() => {
+      area.style.background = '#059669';
+      area.innerHTML = 'CLICK NOW!!';
+      reflexStart = performance.now();
+      reflexState = 'ready';
+    }, 1500 + Math.random() * 2500);
+  }
+  function handleReflexClick() {
+    const area = document.getElementById('reflex-area');
+    if (reflexState === 'waiting') {
+      clearTimeout(reflexTimeout);
+      reflexState = 'idle';
+      area.style.background = '#120826';
+      area.innerHTML = 'Too early! Try again.';
+      showMeme('lose', 'Too Early! 😅', 'Patience, young grasshopper.');
+    } else if (reflexState === 'ready') {
+      const ms = Math.round(performance.now() - reflexStart);
+      reflexState = 'idle';
+      area.style.background = '#120826';
+      area.innerHTML = `Reaction Time: ${ms} ms`;
+      addScore(Math.max(10, Math.round(500 / Math.max(ms, 80)) * 5));
+      document.getElementById('reflex-status').textContent = ms < 280 ? '⚡ Pro Gamer Reflex!' : 'Not bad!';
+      if (ms < 300) showMeme('win', `${ms} ms! ⚡`, 'Insane reaction speed!');
+    }
+  }
+  function startAimMode() {
+    clearTimeout(reflexTimeout);
+    reflexState = 'aim';
+    aimHits = 0;
+    aimStart = performance.now();
+    document.getElementById('reflex-status').textContent = 'Hits: 0 / 5';
+    spawnAimTarget();
+  }
+  function spawnAimTarget() {
+    const area = document.getElementById('reflex-area');
+    area.style.background = '#120826';
+    area.innerHTML = '';
+    const t = document.createElement('div');
+    t.className = 'aim-target';
+    t.style.left = Math.random() * (area.clientWidth - 60) + 'px';
+    t.style.top = Math.random() * (area.clientHeight - 60) + 'px';
+    t.onclick = (e) => {
+      e.stopPropagation();
+      playPop();
+      aimHits++;
+      addScore(10);
+      document.getElementById('reflex-status').textContent = `Hits: ${aimHits} / 5`;
+      if (aimHits >= 5) {
+        const sec = ((performance.now() - aimStart) / 1000).toFixed(2);
+        area.innerHTML = `Done in ${sec}s!`;
+        reflexState = 'idle';
+        showMeme('win', 'Aimbot Activated! 🎯', `5 targets hit in ${sec} seconds!`);
+      } else {
+        spawnAimTarget();
+      }
+    };
+    area.appendChild(t);
+  }
+
+  /* ===== 3. MEMORY MATCH ===== */
+  const memEmojis = ['🔥','😂','📚','🎮','☕','🚀','🍕','⚡'];
+  let memFirst = null, memLock = false, memMoves = 0, memMatched = 0;
+  function initMemory() {
+    const grid = document.getElementById('memory-grid');
+    grid.innerHTML = '';
+    memFirst = null; memLock = false; memMoves = 0; memMatched = 0;
+    document.getElementById('mem-moves').textContent = '0';
+    const deck = [...memEmojis, ...memEmojis].sort(() => Math.random() - 0.5);
+    deck.forEach(emoji => {
+      const card = document.createElement('div');
+      card.className = 'mem-card';
+      card.dataset.emoji = emoji;
+      card.textContent = '❓';
+      card.onclick = () => {
+        if (memLock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+        card.classList.add('flipped');
+        card.textContent = emoji;
+        playPop();
+        if (!memFirst) { memFirst = card; return; }
+        memMoves++;
+        document.getElementById('mem-moves').textContent = memMoves;
+        if (memFirst.dataset.emoji === emoji) {
+          memFirst.classList.add('matched');
+          card.classList.add('matched');
+          memFirst = null;
+          memMatched++;
+          addScore(15);
+          if (memMatched === memEmojis.length) {
+            showMeme('win', 'Big Brain Energy! 🧠', `Matched all pairs in ${memMoves} moves!`);
+          }
+        } else {
+          memLock = true;
+          const prev = memFirst;
+          memFirst = null;
+          setTimeout(() => {
+            prev.classList.remove('flipped'); prev.textContent = '❓';
+            card.classList.remove('flipped'); card.textContent = '❓';
+            memLock = false;
+          }, 650);
+        }
+      };
+      grid.appendChild(card);
+    });
+  }
+
+  /* ===== 4. ORACLE ===== */
+  const excuses = [
+    "Your brain needs a 15-minute nap to process Chapter 1. Trust the process.",
+    "Make tea/coffee first. You can't study without the right vibe.",
+    "If you open the textbook now, you'll only get sleepy. Scroll 2 more minutes.",
+    "The universe says: reorganize your desk first, study tomorrow.",
+    "Drink water! Hydration equals +10 IQ points in the exam hall.",
+    "You already know more than you think. Go ace one game and come back."
+  ];
+  function askOracle() {
+    playPop();
+    const pick = excuses[Math.floor(Math.random() * excuses.length)];
+    document.getElementById('oracle-box').textContent = `"${pick}"`;
+    addScore(3);
+  }
+
+  /* ===== 5. TYPING RAGE ===== */
+  const quotes = [
+    "I will definitely finish the entire syllabus tonight after one quick snack.",
+    "Why is every single question in the exam from the chapter I skipped?",
+    "Ctrl+C and Ctrl+V are the greatest inventions in human history."
+  ];
+  let currentQuote = '', typingStart = null;
+  function initTyping() {
+    currentQuote = quotes[Math.floor(Math.random() * quotes.length)];
+    document.getElementById('typing-quote').textContent = currentQuote;
+    const inp = document.getElementById('typing-input');
+    inp.value = '';
+    inp.disabled = false;
+    typingStart = null;
+    document.getElementById('typing-stats').textContent = '';
+  }
+  function checkTyping() {
+    const val = document.getElementById('typing-input').value;
+    if (!typingStart && val.length > 0) typingStart = performance.now();
+    if (val === currentQuote) {
+      const mins = (performance.now() - typingStart) / 60000;
+      const wpm = Math.round(currentQuote.split(' ').length / Math.max(mins, 0.05));
+      document.getElementById('typing-input').disabled = true;
+      document.getElementById('typing-stats').textContent = `Speed: ${wpm} WPM!`;
+      addScore(wpm);
+      showMeme('win', `${wpm} WPM! ⌨️`, 'Keyboard warrior status unlocked!');
+    }
+  }
+
+  /* ===== 6. TIC-TAC-TOE ===== */
+  let tttBoard = Array(9).fill(''), tttOver = false;
+  const winLines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  function initTTT() {
+    tttBoard = Array(9).fill('');
+    tttOver = false;
+    document.getElementById('ttt-status').textContent = 'Your turn (X). Try beating the bot!';
+    const grid = document.getElementById('ttt-grid');
+    grid.innerHTML = '';
+    for (let i = 0; i < 9; i++) {
+      const c = document.createElement('div');
+      c.className = 'ttt-cell';
+      c.onclick = () => playerMove(i);
+      grid.appendChild(c);
+    }
+  }
+  function checkWinner(b) {
+    for (const [a, x, y] of winLines) {
+      if (b[a] && b[a] === b[x] && b[a] === b[y]) return b[a];
+    }
+    return b.includes('') ? null : 'draw';
+  }
+  function renderTTT() {
+    const cells = document.querySelectorAll('.ttt-cell');
+    tttBoard.forEach((v, i) => {
+      cells[i].textContent = v;
+      cells[i].className = 'ttt-cell ' + (v ? v.toLowerCase() : '');
+    });
+  }
+  function playerMove(i) {
+    if (tttOver || tttBoard[i]) return;
+    tttBoard[i] = 'X';
+    playPop();
+    renderTTT();
+    let res = checkWinner(tttBoard);
+    if (res) return endTTT(res);
+    setTimeout(() => {
+      const empty = tttBoard.map((v, idx) => v === '' ? idx : -1).filter(idx => idx !== -1);
+      if (empty.length === 0) return;
+      const move = empty.includes(4) ? 4 : empty[Math.floor(Math.random() * empty.length)];
+      tttBoard[move] = 'O';
+      renderTTT();
+      res = checkWinner(tttBoard);
+      if (res) endTTT(res);
+    }, 300);
+  }
+  function endTTT(res) {
+    tttOver = true;
+    const status = document.getElementById('ttt-status');
+    if (res === 'X') {
+      status.textContent = 'You Won! 🎉';
+      addScore(30);
+      showMeme('win', 'You Beat the Bot! 🏆', 'Smart move!');
+    } else if (res === 'O') {
+      status.textContent = 'Bot Won! 😅';
+      showMeme('lose', 'Bot Won! 🤖', 'Even the AI is mocking your procrastination!');
+    } else {
+      status.textContent = "It's a Draw!";
+    }
+  }
+
+  /* ===== 7. WHACK-A-DISTRACTION ===== */
+  const apps = [
+    { icon: '📸', label: 'Insta' },
+    { icon: '▶️', label: 'YouTube' },
+    { icon: '🎵', label: 'Reels' },
+    { icon: '🎮', label: 'Games' }
+  ];
+  let whackScore = 0, whackTime = 15, whackTimer = null, whackPop = null, activeHole = -1;
+  function buildWhackGrid() {
+    const grid = document.getElementById('whack-grid');
+    grid.innerHTML = '';
+    for (let i = 0; i < 9; i++) {
+      const h = document.createElement('div');
+      h.className = 'whack-hole';
+      h.onclick = () => {
+        if (i === activeHole) {
+          playPop();
+          whackScore += 10;
+          addScore(10);
+          document.getElementById('whack-score').textContent = whackScore;
+          activeHole = -1;
+          h.innerHTML = '💥';
+        }
+      };
+      grid.appendChild(h);
+    }
+  }
+  function startWhack() {
+    clearInterval(whackTimer); clearInterval(whackPop);
+    whackScore = 0; whackTime = 15; activeHole = -1;
+    document.getElementById('whack-score').textContent = '0';
+    document.getElementById('whack-time').textContent = '15';
+    buildWhackGrid();
+    whackPop = setInterval(() => {
+      const holes = document.querySelectorAll('.whack-hole');
+      holes.forEach(h => h.innerHTML = '');
+      activeHole = Math.floor(Math.random() * 9);
+      const app = apps[Math.floor(Math.random() * apps.length)];
+      holes[activeHole].innerHTML = `${app.icon}<span class="whack-label">${app.label}</span>`;
+    }, 650);
+    whackTimer = setInterval(() => {
+      whackTime--;
+      document.getElementById('whack-time').textContent = whackTime;
+      if (whackTime <= 0) {
+        clearInterval(whackTimer); clearInterval(whackPop);
+        document.querySelectorAll('.whack-hole').forEach(h => h.innerHTML = '');
+        activeHole = -1;
+        if (whackScore >= 50) showMeme('win', `Distractions Smashed: ${whackScore}! 🔨`, 'Ultimate focus achieved!');
+        else showMeme('lose', `Score: ${whackScore}`, 'The Reels got away!');
+      }
+    }, 1000);
+  }
+
+  /* ===== INIT ===== */
+  initBubbles();
+  initMemory();
+  initTyping();
+  initTTT();
+  buildWhackGrid();
+</script>
+</body>
+</html>
